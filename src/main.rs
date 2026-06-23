@@ -1,11 +1,11 @@
 mod constant;
 mod llm;
+mod models;
 
-use anyhow::Ok;
 use tracing::Level;
 use tracing_subscriber::FmtSubscriber;
 
-use crate::{constant::DEEPSEEK_V4, llm::complete::chat_complete};
+use crate::{constant::DEEPSEEK_V4, llm::structured::chat_complete_structured};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -16,13 +16,13 @@ async fn main() -> anyhow::Result<()> {
         .finish();
     tracing::subscriber::set_global_default(subscriber)?;
 
-    let content = chat_complete(
+    let plan = chat_complete_structured(
         DEEPSEEK_V4,
-        Some("你是一个乐于助人的助手"),
-        "爱尔兰的首都是哪里？",
+        Some("你是一个全能的助手"),
+        "我要去美加墨世界杯，如何安排？",
     )
     .await?;
 
-    println!("Response: {}", content);
-    Ok({})
+    println!("Response: {plan:#?}");
+    Ok(())
 }
