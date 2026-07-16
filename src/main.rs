@@ -1,4 +1,5 @@
 mod constant;
+mod gaia;
 mod llm;
 mod models;
 
