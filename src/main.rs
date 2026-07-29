@@ -2,6 +2,7 @@ mod constant;
 mod gaia;
 mod llm;
 mod models;
+mod tools;
 
 use tracing::Level;
 use tracing_subscriber::FmtSubscriber;
