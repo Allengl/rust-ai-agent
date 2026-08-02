@@ -1,14 +1,7 @@
-mod agent;
-mod constant;
-mod gaia;
-mod llm;
-mod models;
-mod tools;
-
 use tracing::Level;
 use tracing_subscriber::FmtSubscriber;
 
-use crate::{constant::DEEPSEEK_V4, llm::structured::chat_complete_structured};
+use ai_agent::{constant::DEEPSEEK_V4, llm::structured::chat_complete_structured};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

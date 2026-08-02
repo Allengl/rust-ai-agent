@@ -1,12 +1,10 @@
-use ai_agent::{agent::Agent, constant::DEEPSEEK_V4, tools::build_toolbox};
+use std::sync::Arc;
+
+use ai_agent::{agent::Agent, constant::GPT_4O_MINI_MODEL, tools::build_toolbox};
 use chrono::Local;
 use tracing::Level;
 use tracing_subscriber::FmtSubscriber;
 
-/// 跟 simple_agent_loop.rs 是同一个测试场景，
-/// 区别是这里用新的 Agent::run 代替了裸的 chat_complete，
-/// 好处是这次执行的完整轨迹（ExecutionContext）现在可以拿到手，
-/// 而且有了步数上限，不会无限循环下去。
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     dotenvy::dotenv()?;
@@ -16,7 +14,7 @@ async fn main() -> anyhow::Result<()> {
         .finish();
     tracing::subscriber::set_global_default(subscriber)?;
 
-    let toolbox = build_toolbox().await?;
+    let toolbox = Arc::new(build_toolbox().await?);
 
     let now = Local::now();
     let current_time = now.format("%Y-%m-%d %H:%M:%S").to_string();
@@ -39,7 +37,7 @@ async fn main() -> anyhow::Result<()> {
         current_time
     );
 
-    let agent = Agent::new(DEEPSEEK_V4, Some(&instructions), &toolbox).with_max_steps(8);
+    let agent = Agent::new(GPT_4O_MINI_MODEL, Some(&instructions), toolbox).with_max_steps(8);
 
     println!("\n=== Agent::run 测试 ===");
     let result = agent
@@ -63,6 +61,13 @@ async fn main() -> anyhow::Result<()> {
         result.context.current_step,
         result.context.events.len(),
         result.context.execution_id
+    );
+
+    println!(
+        "token 用量：prompt={} completion={} total={}",
+        result.context.usage.prompt_tokens,
+        result.context.usage.completion_tokens,
+        result.context.usage.total_tokens
     );
 
     println!("{:#?}", result.context);
