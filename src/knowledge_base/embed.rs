@@ -1,0 +1,42 @@
+use anyhow::Ok;
+use async_openai::config::OpenAIConfig;
+use async_openai::types::embeddings::{CreateEmbeddingRequestArgs, EmbeddingInput};
+
+use crate::constant::EMBEDDING_API_BASE;
+
+pub async fn embed_texts(texts: &[String], model: &str) -> anyhow::Result<Vec<Vec<f32>>> {
+    if texts.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    // embedding 走硅基流动端点，用单独的 key，跟 chat 用的供应商互不影响
+    let api_key = std::env::var("SILICONFLOW_API_KEY")
+        .map_err(|_| anyhow::anyhow!("SILICONFLOW_API_KEY not found"))?;
+    let config = OpenAIConfig::new()
+        .with_api_base(EMBEDDING_API_BASE)
+        .with_api_key(api_key);
+    let client = async_openai::Client::with_config(config);
+
+    let request = CreateEmbeddingRequestArgs::default()
+        .model(model)
+        .input(EmbeddingInput::StringArray(texts.to_vec()))
+        .build()?;
+
+    let response = client.embeddings().create(request).await?;
+
+    let mut data = response.data;
+    data.sort_by_key(|embedding| embedding.index);
+
+    Ok(data
+        .into_iter()
+        .map(|embedding| embedding.embedding)
+        .collect())
+}
+
+pub async fn embed_text(text: &str, model: &str) -> anyhow::Result<Vec<f32>> {
+    let owned = [text.to_string()];
+    let mut vectors = embed_texts(&owned, model).await?;
+    vectors
+        .pop()
+        .ok_or_else(|| anyhow::anyhow!("embedding API returned no vectors"))
+}

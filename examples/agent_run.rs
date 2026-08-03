@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use ai_agent::{agent::Agent, constant::GPT_4O_MINI_MODEL, tools::build_toolbox};
+use ai_agent::{agent::Agent, constant::DEEPSEEK_V4, tools::build_toolbox};
 use chrono::Local;
 use tracing::Level;
 use tracing_subscriber::FmtSubscriber;
@@ -37,7 +37,7 @@ async fn main() -> anyhow::Result<()> {
         current_time
     );
 
-    let agent = Agent::new(GPT_4O_MINI_MODEL, Some(&instructions), toolbox).with_max_steps(8);
+    let agent = Agent::new(DEEPSEEK_V4, Some(&instructions), toolbox).with_max_steps(8);
 
     println!("\n=== Agent::run 测试 ===");
     let result = agent

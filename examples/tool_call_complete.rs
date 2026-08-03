@@ -1,4 +1,4 @@
-use ai_agent::{constant::GPT_4O_MINI_MODEL, llm::complete::chat_complete, tools::build_toolbox};
+use ai_agent::{constant::DEEPSEEK_V4, llm::complete::chat_complete, tools::build_toolbox};
 use chrono::Local;
 use tracing::Level;
 use tracing_subscriber::FmtSubscriber;
@@ -67,7 +67,7 @@ async fn main() -> anyhow::Result<()> {
 
     println!("\n=== 测试 0：Agent loop 测试 ===");
     let result = chat_complete(
-        GPT_4O_MINI_MODEL,
+        DEEPSEEK_V4,
         Some(&system_prompt),
         r"我想买一台 Mac Mini M4。
 
