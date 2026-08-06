@@ -6,6 +6,7 @@ use crate::agent::ExecutionContext;
 #[async_trait::async_trait]
 pub trait Tool: Send + Sync {
     fn name(&self) -> &str;
+
     fn description(&self) -> &str;
 
     fn parameters(&self) -> Value;
@@ -21,6 +22,7 @@ pub trait Tool: Send + Sync {
             .map_err(|e| {
                 anyhow::anyhow!("Failed to build tool definition for {}: {e}", self.name())
             })?;
+
         Ok(ChatCompletionTools::Function(ChatCompletionTool {
             function,
         }))

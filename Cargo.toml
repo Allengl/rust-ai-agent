@@ -19,6 +19,10 @@ path = "examples/simple_agent_loop.rs"
 name = "agent_run"
 path = "examples/agent_run.rs"
 
+[[example]]
+name = "file_explorer"
+path = "examples/file_explorer.rs"
+
 [dependencies]
 anyhow = "1.0.102"
 async-openai = {version = "0.41.0", features = ["chat-completion", "embedding"] }
@@ -38,3 +42,6 @@ tokio = { version = "1.52.3", features = ["full"] }
 tracing = "0.1.44"
 tracing-subscriber = "0.3.23"
 uuid = { version = "1.24.0", features = ["v4"] }
+base64 = "0.23.1"
+csv = "1.4.0"
+zip = "8.6.0"
