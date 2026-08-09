@@ -18,7 +18,7 @@ async fn main() -> anyhow::Result<()> {
         .finish();
     tracing::subscriber::set_global_default(subscriber)?;
 
-    let toolbox = Arc::new(build_file_explorer_toolbox(VISION_MODEL));
+    let toolbox = Arc::new(build_file_explorer_toolbox(DEEPSEEK_V4));
 
     let instructions = r#"你是一位善于探索文件的助手。
 拿到一个压缩包时，先解压，再用 list_files 看目录结构，
